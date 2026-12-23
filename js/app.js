@@ -983,19 +983,19 @@ const App = {
     window.location.href = portalUrl;
   },
 
-  confirmLogout() {
+  async confirmLogout() {
     if (confirm("Vuoi davvero disconnetterti dall'Ecosistema Prof. Memmo?")) {
       try {
-        localStorage.removeItem('hub_user_name');
-        localStorage.removeItem('hub_user_role');
-        localStorage.removeItem('hub_user_avatar');
-        localStorage.removeItem('currentUser');
-        localStorage.removeItem('user');
-        localStorage.removeItem('teacherUser');
-        localStorage.removeItem('adminLoggedIn');
+        [
+          'hub_user_name', 'hub_user_role', 'hub_user_avatar', 'hub_user_id', 'hub_user_email',
+          'hub_user_class', 'pm_student_class', 'pm_student_name', 'pm_student_id',
+          'fanta_active_team_code', 'currentUser', 'user', 'teacherUser', 'adminLoggedIn'
+        ].forEach(k => localStorage.removeItem(k));
       } catch (e) {}
-      const fbAuth = window.fbAuth || (window.firebase && window.firebase.auth ? window.firebase.auth() : null);
-      if (fbAuth) fbAuth.signOut();
+      try {
+        const fbAuth = window.fbAuth || (window.firebase && window.firebase.auth ? window.firebase.auth() : null);
+        if (fbAuth) await fbAuth.signOut();
+      } catch (e) {}
       window.location.reload();
     }
   },
